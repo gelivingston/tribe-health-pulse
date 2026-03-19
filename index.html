@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tribe Health Pulse — Mock</title>
+<style>
+:root{--bg:#f7f6f3;--surface:#fff;--text:#2d2d3a;--muted:#6b6b7b;--border:#e2e0dc;--green:#1a7a4c;--green-bg:#e6f4ed;--amber:#b45309;--amber-bg:#fef3e2;--red:#c2271a;--red-bg:#fde8e8;--blue:#2563eb;--blue-bg:#eff6ff;--purple:#7c3aed;--purple-bg:#f3f0ff;--font-d:'Georgia',serif;--font-b:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-m:'SF Mono','Fira Code','Consolas',monospace;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;max-width:900px;margin:0 auto;padding:0 24px 32px;}
+.page-switcher{position:sticky;top:0;z-index:100;background:#2d2d3a;padding:10px 0;margin:0 -24px 28px;display:flex;align-items:center;gap:10px;padding-left:24px;}
+.page-switcher span{font-size:11px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;}
+.sw-btn{padding:5px 16px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.1);color:rgba(255,255,255,.55);transition:all .15s;display:flex;align-items:center;gap:6px;}
+.sw-btn.active{background:#fff;color:#2d2d3a;}
+.sw-btn:hover:not(.active){background:rgba(255,255,255,.2);color:#fff;}
+.sw-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6;}
+.sw-btn.active .sw-dot{background:#b45309;opacity:1;}
+.sw-live-dot{background:#1a7a4c;}
+.sw-sub{font-size:10px;font-weight:400;opacity:.7;}
+.header{margin-bottom:24px;border-bottom:2px solid var(--text);padding-bottom:12px;}
+.header h1{font-family:var(--font-d);font-size:24px;font-weight:400;}
+.header .meta{font-size:12px;color:var(--muted);margin-top:4px;}
+.header .meta span{margin-right:14px;}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600;}
+.tag-auto{background:var(--blue-bg);color:var(--blue);}
+.tag-lens{background:var(--amber-bg);color:var(--amber);}
+.tag-mock{background:#fde8e8;color:#c2271a;}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;}
+.pill-g{background:var(--green-bg);color:var(--green);}.pill-a{background:var(--amber-bg);color:var(--amber);}.pill-r{background:var(--red-bg);color:var(--red);}
+.tribe-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.tribe-btn{background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:all .15s;}
+.tribe-btn:hover{border-color:var(--text);}
+.tribe-btn.active{border-color:var(--text);background:var(--text);color:#fff;}
+.tribe-btn.active .pill{background:rgba(255,255,255,.2);color:#fff;}
+.tribe-btn h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.tribe-btn .tribe-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.tribe-btn.active .tribe-sub{color:rgba(255,255,255,.7);}
+.actions{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;margin-bottom:24px;}
+.actions h2{font-family:var(--font-d);font-size:18px;font-weight:400;margin-bottom:12px;color:var(--red);}
+.action-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:flex-start;}
+.action-item:last-child{border-bottom:none;}
+.action-num{font-family:var(--font-m);font-size:11px;font-weight:700;background:var(--red-bg);color:var(--red);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.action-num.a{background:var(--amber-bg);color:var(--amber);}
+.action-body{flex:1;}
+.action-body strong{font-size:13px;}
+.action-body p{font-size:12px;color:var(--muted);margin-top:2px;}
+.src{font-size:10px;color:var(--blue);text-decoration:none;border:1px solid var(--blue);padding:1px 6px;border-radius:3px;opacity:.7;}
+.src:hover{opacity:1;background:var(--blue-bg);}
+.narr{margin-top:6px;padding:8px 10px;background:#fafaf8;border:1px solid #e2e0dc;border-radius:5px;}
+.narr label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--amber);font-weight:600;}
+.narr textarea{width:100%;border:none;background:transparent;font-family:var(--font-b);font-size:12px;color:var(--text);resize:vertical;min-height:28px;outline:none;margin-top:3px;}
+.narr textarea::placeholder{color:var(--muted);font-style:italic;}
+.spark{display:inline-block;vertical-align:middle;margin-left:6px;}
+.spark svg{display:block;}
+.domain-section{margin-bottom:20px;}
+.domain-title{font-family:var(--font-d);font-size:16px;font-weight:400;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.dt{font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:2px 8px;border-radius:4px;font-weight:600;}
+.dt-p{background:var(--purple-bg);color:var(--purple);}.dt-o{background:var(--blue-bg);color:var(--blue);}.dt-d{background:var(--green-bg);color:var(--green);}
+table.dt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;}
+table.dt th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:5px 8px;border-bottom:1px solid var(--border);}
+table.dt td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+table.dt tr:last-child td{border-bottom:none;}
+table.dt th:nth-child(1),table.dt td:nth-child(1){width:30%;}
+table.dt th:nth-child(2),table.dt td:nth-child(2){width:15%;}
+table.dt th:nth-child(3),table.dt td:nth-child(3){width:25%;}
+table.dt th:nth-child(4),table.dt td:nth-child(4){width:15%;}
+table.dt th:nth-child(5),table.dt td:nth-child(5){width:15%;text-align:right;}
+.mv{font-family:var(--font-m);font-weight:600;white-space:nowrap;}
+.tribe-view{display:none;}.tribe-view.active{display:block;}
+hr.div{border:none;border-top:1px solid var(--border);margin:20px 0;}
+.footer{text-align:center;padding:16px 0;color:var(--muted);font-size:11px;}
+</style>
+</head>
+<body>
+
+<div class="page-switcher">
+  <span>View:</span>
+  <a href="index.html" class="sw-btn active"><span class="sw-dot"></span>Mock <span class="sw-sub">— illustrative data</span></a>
+  <a href="live.html" class="sw-btn"><span class="sw-dot sw-live-dot"></span>Live <span class="sw-sub">— automation status</span></a>
+</div>
+
+<div class="header">
+  <h1>Monthly Health Pulse — March 2026</h1>
+  <div class="meta">
+    <span>Period: <strong>Feb 2026</strong></span>
+    <span>Review: <strong>12 Mar 2026</strong></span>
+    <span class="tag tag-auto">AUTO-GENERATED</span>
+    <span class="tag tag-mock">MOCK DATA</span>
+    <span class="tag tag-lens">AI Native</span>
+    <span class="tag tag-lens">Consent</span>
+  </div>
+</div>
+
+<!-- TRIBE SELECTOR -->
+<div class="tribe-sel">
+  <div class="tribe-btn active" onclick="show('dapt')"><h3>DAPT <span class="pill pill-r">3 concerns</span></h3><div class="tribe-sub">Data &amp; AI Platform</div></div>
+  <div class="tribe-btn" onclick="show('codat')"><h3>CODAT <span class="pill pill-a">2 concerns</span></h3><div class="tribe-sub">Core Data</div></div>
+  <div class="tribe-btn" onclick="show('ds')"><h3>DS <span class="pill pill-g">Healthy</span></h3><div class="tribe-sub">Data Science</div></div>
+</div>
+
+<!-- DAPT -->
+<div id="v-dapt" class="tribe-view active">
+<div class="actions">
+  <h2>DAPT — 3 areas of concern</h2>
+  <div class="action-item">
+    <div class="action-num">1</div>
+    <div class="action-body">
+      <strong>Incidents tripled: 11 → 30 (90 days)</strong>
+      <span class="spark"><svg width="60" height="20"><polyline points="0,10 15,12 30,8 45,18 60,2" fill="none" stroke="#c2271a" stroke-width="1.5"/><circle cx="60" cy="2" r="2" fill="#c2271a"/></svg></span>
+      <a class="src" href="#">incident.io</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="3">5 DBMS-related, 3 experimentation, 2 GitHub migration. Squads: Mighty Llamas (10), Weathervane (8), Backspin (7). 90th percentile TTD increased to 120h. Median TTD up 69% (32m → 54m).</textarea></div>
+    </div>
+  </div>
+  <div class="action-item">
+    <div class="action-num">2</div>
+    <div class="action-body">
+      <strong>CPS $1.77 vs $1.50 target</strong>
+      <span class="spark"><svg width="60" height="20"><polyline points="0,14 15,12 30,10 45,8 60,4" fill="none" stroke="#c2271a" stroke-width="1.5"/><circle cx="60" cy="4" r="2" fill="#c2271a"/></svg></span>
+      <a class="src" href="#">CloudZero</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="3">Databricks Model Serving costs significantly higher than Revelator service. DBMS cost escalation risk has not been updated in 42 days. Mighty Llamas working on cost reduction — awaiting update.</textarea></div>
+    </div>
+  </div>
+  <div class="action-item">
+    <div class="action-num">3</div>
+    <div class="action-body">
+      <strong>57 epics &gt;6 months (+39%), 34 unassigned (+62%)</strong>
+      <span class="spark"><svg width="60" height="20"><polyline points="0,16 15,14 30,12 45,8 60,4" fill="none" stroke="#c2271a" stroke-width="1.5"/><circle cx="60" cy="4" r="2" fill="#c2271a"/></svg></span>
+      <a class="src" href="#">Jira</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="3">Aging epics up from 41 (all categories). Unassigned up from 21. Say/Do not currently tracked for DAIP and DecT — discussed in June Town Hall (plan to ~70% capacity). 45 epics WIP, down from 49.</textarea></div>
+    </div>
+  </div>
+</div>
+
+<div class="actions" style="border-color:#f0e6cc;background:#fffbf0;">
+  <h2 style="color:var(--amber);font-size:15px;">AI Native &amp; Consent — cross-cutting</h2>
+  <div class="action-item">
+    <div class="action-num a">!</div>
+    <div class="action-body">
+      <strong>Copilot adoption: 54% <span style="color:var(--muted);font-weight:400">(flat)</span></strong>
+      <span class="spark"><svg width="60" height="20"><polyline points="0,8 15,8 30,7 45,8 60,8" fill="none" stroke="#b45309" stroke-width="1.5"/><circle cx="60" cy="8" r="2" fill="#b45309"/></svg></span>
+      <a class="src" href="#">Cortex</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="3">Adoption flat since May. SEMs and principals have AI-related commitments (personal + team). GenAI survey shows ChatGPT is highest usage tool. H2 pressure: teams may not get backfills, AI/agents expected to pick up slack.</textarea></div>
+    </div>
+  </div>
+  <div class="action-item">
+    <div class="action-num a">!</div>
+    <div class="action-body">
+      <strong>Consent deadline: 152 days (Aug 2026)</strong>
+      <a class="src" href="#">Jira</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="2">DAPT risk board items increasing. Several risks appear static and need progress review. A dedicated risk walkthrough session is needed.</textarea></div>
+    </div>
+  </div>
+</div>
+
+<hr class="div">
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-p">People</span> People</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend (5 months)</th><th>Status</th><th></th></tr>
+    <tr>
+      <td>Headcount vs budget</td><td class="mv">51/46</td>
+      <td><svg width="80" height="20"><polyline points="0,16 20,14 40,10 60,6 80,4" fill="none" stroke="#b45309" stroke-width="1.5"/><text x="0" y="10" font-size="7" fill="#6b6b7b">42</text><text x="68" y="10" font-size="7" fill="#b45309">51</text></svg></td>
+      <td><span class="pill pill-a">Watch</span></td><td><a class="src" href="#">Tableau</a></td>
+    </tr>
+    <tr>
+      <td>Seniority (H+)</td><td class="mv">44%</td>
+      <td><svg width="80" height="20"><polyline points="0,14 20,12 40,10 60,8 80,8" fill="none" stroke="#1a7a4c" stroke-width="1.5"/><text x="0" y="10" font-size="7" fill="#6b6b7b">40%</text><text x="64" y="10" font-size="7" fill="#1a7a4c">44%</text></svg></td>
+      <td><span class="pill pill-g">OK</span></td><td><a class="src" href="#">Tableau</a></td>
+    </tr>
+    <tr>
+      <td>Performance cases</td><td class="mv">1</td>
+      <td><svg width="80" height="20"><polyline points="0,10 20,10 40,10 60,10 80,10" fill="none" stroke="#6b6b7b" stroke-width="1.5"/></svg></td>
+      <td><span class="pill pill-a">Watch</span></td><td><a class="src" href="#">Manual</a></td>
+    </tr>
+    <tr>
+      <td>Squad anomalies</td><td class="mv">1 (Saimiri)</td>
+      <td><svg width="80" height="20"><polyline points="0,8 20,10 40,14 60,10 80,10" fill="none" stroke="#6b6b7b" stroke-width="1.5"/></svg></td>
+      <td><span class="pill pill-a">Watch</span></td><td><a class="src" href="#">Tableau</a></td>
+    </tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-o">Ops</span> Operational Health</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend (5 months)</th><th>Status</th><th></th></tr>
+    <tr>
+      <td>Incidents (90d)</td><td class="mv">30</td>
+      <td><svg width="80" height="20"><polyline points="0,16 20,14 40,12 60,10 80,2" fill="none" stroke="#c2271a" stroke-width="1.5"/><text x="0" y="10" font-size="7" fill="#6b6b7b">11</text><text x="68" y="10" font-size="7" fill="#c2271a">30</text></svg></td>
+      <td><span class="pill pill-r">Action</span></td><td><a class="src" href="#">incident.io</a></td>
+    </tr>
+    <tr>
+      <td>CPS</td><td class="mv">$1.77</td>
+      <td><svg width="80" height="20"><polyline points="0,14 20,12 40,10 60,6 80,4" fill="none" stroke="#c2271a" stroke-width="1.5"/><text x="0" y="10" font-size="7" fill="#6b6b7b">$1.31</text><text x="62" y="10" font-size="7" fill="#c2271a">$1.77</text></svg></td>
+      <td><span class="pill pill-r">Action</span></td><td><a class="src" href="#">CloudZero</a></td>
+    </tr>
+    <tr>
+      <td>Median TTD</td><td class="mv">54m</td>
+      <td><svg width="80" height="20"><polyline points="0,10 20,12 40,10 60,14 80,6" fill="none" stroke="#b45309" stroke-width="1.5"/></svg></td>
+      <td><span class="pill pill-a">Watch</span></td><td><a class="src" href="#">incident.io</a></td>
+    </tr>
+    <tr>
+      <td>Cortex prod stds</td><td class="mv">~80%</td>
+      <td><svg width="80" height="20"><polyline points="0,6 20,8 40,10 60,10 80,12" fill="none" stroke="#b45309" stroke-width="1.5"/><text x="0" y="18" font-size="7" fill="#6b6b7b">85%</text><text x="64" y="18" font-size="7" fill="#b45309">80%</text></svg></td>
+      <td><span class="pill pill-a">Watch</span></td><td><a class="src" href="#">Cortex</a></td>
+    </tr>
+    <tr>
+      <td>Travel budget</td><td class="mv">49%</td>
+      <td><svg width="80" height="20"><polyline points="0,16 20,14 40,12 60,10 80,8" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td>
+      <td><span class="pill pill-g">OK</span></td><td><a class="src" href="#">Finance</a></td>
+    </tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-d">Delivery</span> Delivery</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend (5 months)</th><th>Status</th><th></th></tr>
+    <tr>
+      <td>Epics &gt;6 months</td><td class="mv">57</td>
+      <td><svg width="80" height="20"><polyline points="0,16 20,14 40,10 60,6 80,2" fill="none" stroke="#c2271a" stroke-width="1.5"/><text x="0" y="10" font-size="7" fill="#6b6b7b">41</text><text x="68" y="10" font-size="7" fill="#c2271a">57</text></svg></td>
+      <td><span class="pill pill-r">Action</span></td><td><a class="src" href="#">Jira</a></td>
+    </tr>
+    <tr>
+      <td>Epics WIP</td><td class="mv">45</td>
+      <td><svg width="80" height="20"><polyline points="0,4 20,6 40,8 60,6 80,8" fill="none" stroke="#b45309" stroke-width="1.5"/><text x="0" y="18" font-size="7" fill="#6b6b7b">46</text><text x="68" y="18" font-size="7" fill="#b45309">45</text></svg></td>
+      <td><span class="pill pill-a">Watch</span></td><td><a class="src" href="#">Jira</a></td>
+    </tr>
+    <tr>
+      <td>Unassigned epics</td><td class="mv">34</td>
+      <td><svg width="80" height="20"><polyline points="0,16 20,14 40,14 60,10 80,2" fill="none" stroke="#c2271a" stroke-width="1.5"/><text x="0" y="10" font-size="7" fill="#6b6b7b">8</text><text x="68" y="10" font-size="7" fill="#c2271a">34</text></svg></td>
+      <td><span class="pill pill-a">Watch</span></td><td><a class="src" href="#">Jira</a></td>
+    </tr>
+    <tr>
+      <td>Say/Do</td><td class="mv">—</td>
+      <td style="font-size:11px;color:var(--muted);">Not tracked</td>
+      <td><span class="pill pill-a">Watch</span></td><td><a class="src" href="#">Manual</a></td>
+    </tr>
+  </table>
+</div></div>
+
+<!-- CODAT -->
+<div id="v-codat" class="tribe-view">
+<div class="actions">
+  <h2>CODAT — 2 areas of concern</h2>
+  <div class="action-item">
+    <div class="action-num a">1</div>
+    <div class="action-body">
+      <strong>Cortex prod standards dropped 81% → 74%</strong>
+      <span class="spark"><svg width="60" height="20"><polyline points="0,6 15,8 30,8 45,10 60,14" fill="none" stroke="#b45309" stroke-width="1.5"/><circle cx="60" cy="14" r="2" fill="#b45309"/></svg></span>
+      <a class="src" href="#">Cortex</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="3">Post GitHub migration — new requirements lowered code quality/style and security scores. Instability in Tech Adoption scorecard may indicate measurement issues. Q4 Opex targeting these areas.</textarea></div>
+    </div>
+  </div>
+  <div class="action-item">
+    <div class="action-num a">2</div>
+    <div class="action-body">
+      <strong>Epics WIP jumped 32 → 47 (+47%)</strong>
+      <span class="spark"><svg width="60" height="20"><polyline points="0,14 15,12 30,14 45,10 60,4" fill="none" stroke="#b45309" stroke-width="1.5"/><circle cx="60" cy="4" r="2" fill="#b45309"/></svg></span>
+      <a class="src" href="#">Jira</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="2">Re-emerging issue. 6 unassigned epics (was 2). 29 epics older than 6 months (from 27).</textarea></div>
+    </div>
+  </div>
+</div>
+
+<div class="actions" style="border-color:#f0e6cc;background:#fffbf0;">
+  <h2 style="color:var(--amber);font-size:15px;">AI Native &amp; Consent — cross-cutting</h2>
+  <div class="action-item">
+    <div class="action-num a">!</div>
+    <div class="action-body">
+      <strong><span class="tag tag-lens">Consent</span> PII data in unexpected location (TTD: 2,431 days)</strong>
+      <a class="src" href="#">incident.io</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="3">PII discovered in unexpected place — time to detect was 2,431 days, a major outlier. 152 days to August 2026 consent deadline. TTF was 145 hours. 85% of August follow-ups complete.</textarea></div>
+    </div>
+  </div>
+  <div class="action-item">
+    <div class="action-num a">!</div>
+    <div class="action-body">
+      <strong>Copilot adoption: 49% <span style="color:var(--muted);font-weight:400">(flat)</span></strong>
+      <span class="spark"><svg width="60" height="20"><polyline points="0,10 15,8 30,8 45,8 60,8" fill="none" stroke="#b45309" stroke-width="1.5"/></svg></span>
+      <a class="src" href="#">Cortex</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="3">GitHub.com adoption reached 100%. AI learning sharing sessions running every other week (~10-20 participants). GenAI survey: Core-Data 72% usage, mainly Databricks Assistant and ChatGPT for SQL rewrites. AI native initiative started (Puneetha leading).</textarea></div>
+    </div>
+  </div>
+</div>
+
+<hr class="div">
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-p">People</span> People</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr><td>Open positions</td><td class="mv">5</td><td><svg width="80" height="20"><polyline points="0,10 20,8 40,10 60,10 80,10" fill="none" stroke="#6b6b7b" stroke-width="1.5"/></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Tableau</a></td></tr>
+    <tr><td>Squad anomalies</td><td class="mv">1 (Nimbus)</td><td><svg width="80" height="20"><polyline points="0,10 20,10 40,10 60,10 80,10" fill="none" stroke="#6b6b7b" stroke-width="1.5"/></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Tableau</a></td></tr>
+    <tr><td>Succession plan</td><td class="mv">In progress</td><td style="font-size:11px;color:var(--muted);">Qualitative</td><td><span class="pill pill-g">OK</span></td><td><a class="src">Manual</a></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-o">Ops</span> Operational Health</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr><td>Incidents (90d)</td><td class="mv">9</td><td><svg width="80" height="20"><polyline points="0,12 20,10 40,14 60,12 80,8" fill="none" stroke="#b45309" stroke-width="1.5"/><text x="0" y="10" font-size="7" fill="#6b6b7b">7</text><text x="72" y="10" font-size="7" fill="#b45309">9</text></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">incident.io</a></td></tr>
+    <tr><td>CPS</td><td class="mv">$0.18</td><td><svg width="80" height="20"><polyline points="0,10 20,10 40,10 60,10 80,10" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td><td><span class="pill pill-g">OK</span></td><td><a class="src">CloudZero</a></td></tr>
+    <tr><td>Cortex prod stds</td><td class="mv">74%</td><td><svg width="80" height="20"><polyline points="0,4 20,6 40,8 60,12 80,14" fill="none" stroke="#b45309" stroke-width="1.5"/><text x="0" y="18" font-size="7" fill="#6b6b7b">84%</text><text x="64" y="18" font-size="7" fill="#b45309">74%</text></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Cortex</a></td></tr>
+    <tr><td>Dataset health</td><td class="mv">90% L3+</td><td><svg width="80" height="20"><polyline points="0,10 20,8 40,6 60,6 80,4" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td><td><span class="pill pill-g">OK</span></td><td><a class="src">Cortex</a></td></tr>
+    <tr><td>Median TTF</td><td class="mv">42m</td><td><svg width="80" height="20"><polyline points="0,4 20,6 40,8 60,6 80,16" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td><td><span class="pill pill-g">OK</span></td><td><a class="src">incident.io</a></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-d">Delivery</span> Delivery</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr><td>Say/Do UDM</td><td class="mv">86%</td><td><svg width="80" height="20"><polyline points="0,8 20,6 40,6 60,6 80,4" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td><td><span class="pill pill-g">OK</span></td><td><a class="src">Jira</a></td></tr>
+    <tr><td>Say/Do UPC</td><td class="mv">80%</td><td><svg width="80" height="20"><polyline points="0,12 20,10 40,8 60,6 80,6" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td><td><span class="pill pill-g">OK</span></td><td><a class="src">Jira</a></td></tr>
+    <tr><td>Epics WIP</td><td class="mv">47</td><td><svg width="80" height="20"><polyline points="0,12 20,10 40,12 60,8 80,4" fill="none" stroke="#b45309" stroke-width="1.5"/><text x="0" y="10" font-size="7" fill="#6b6b7b">31</text><text x="68" y="10" font-size="7" fill="#b45309">47</text></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Jira</a></td></tr>
+    <tr><td>Epics &gt;6 months</td><td class="mv">29</td><td><svg width="80" height="20"><polyline points="0,10 20,10 40,10 60,10 80,8" fill="none" stroke="#6b6b7b" stroke-width="1.5"/></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Jira</a></td></tr>
+  </table>
+</div></div>
+
+<!-- DS -->
+<div id="v-ds" class="tribe-view">
+<div class="actions" style="border-color:#c3e6d1;background:var(--green-bg);">
+  <h2 style="color:var(--green);font-size:16px;">DS — No actions required</h2>
+  <p style="font-size:13px;color:var(--green);">All metrics on track or within acceptable range. Review the trends below for context.</p>
+</div>
+
+<div class="actions" style="border-color:#f0e6cc;background:#fffbf0;">
+  <h2 style="color:var(--amber);font-size:15px;">AI Native &amp; Consent — cross-cutting</h2>
+  <div class="action-item">
+    <div class="action-num a">!</div>
+    <div class="action-body">
+      <strong>Copilot adoption: 42% <span style="color:var(--muted);font-weight:400">(lowest, flat)</span></strong>
+      <span class="spark"><svg width="60" height="20"><polyline points="0,10 15,10 30,10 45,10 60,10" fill="none" stroke="#b45309" stroke-width="1.5"/></svg></span>
+      <a class="src" href="#">Cortex</a>
+      <div class="narr"><label>Context &amp; stance</label><textarea rows="3">Lowest Copilot adoption across all tribes at 42%, flat since measurement began. No formal risk review process in place for DS. GenAI survey shows strong individual tool usage but not yet embedded in team workflows. H2 pressure: backfills unlikely, AI expected to offset.</textarea></div>
+    </div>
+  </div>
+</div>
+
+<hr class="div">
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-p">People</span> People</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr><td>Headcount</td><td class="mv">20/21</td><td><svg width="80" height="20"><polyline points="0,18 20,14 40,10 60,6 80,4" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td><td><span class="pill pill-g">OK</span></td><td><a class="src">Tableau</a></td></tr>
+    <tr><td>DEI (female hires)</td><td class="mv">45%</td><td style="font-size:11px;color:var(--muted);">New metric</td><td><span class="pill pill-g">OK</span></td><td><a class="src">Manual</a></td></tr>
+    <tr><td>Squad anomalies</td><td class="mv">4 anaemic</td><td><svg width="80" height="20"><polyline points="0,6 20,6 40,6 60,6 80,6" fill="none" stroke="#b45309" stroke-width="1.5"/></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Tableau</a></td></tr>
+    <tr><td>Senior hiring</td><td class="mv">Difficult</td><td style="font-size:11px;color:var(--muted);">Structural</td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Manual</a></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-o">Ops</span> Operational Health</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr><td>Incidents (90d)</td><td class="mv">1</td><td><svg width="80" height="20"><polyline points="0,10 20,10 40,10 60,10 80,10" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td><td><span class="pill pill-g">OK</span></td><td><a class="src">incident.io</a></td></tr>
+    <tr><td>Cortex prod stds</td><td class="mv">84%</td><td><svg width="80" height="20"><polyline points="0,10 20,8 40,8 60,8 80,8" fill="none" stroke="#1a7a4c" stroke-width="1.5"/></svg></td><td><span class="pill pill-g">OK</span></td><td><a class="src">Cortex</a></td></tr>
+    <tr><td>ML system costs</td><td class="mv">Rising</td><td><svg width="80" height="20"><polyline points="0,14 20,12 40,10 60,6 80,4" fill="none" stroke="#b45309" stroke-width="1.5"/></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">CloudZero</a></td></tr>
+    <tr><td>Dataset health</td><td class="mv">L3: 12/219</td><td><svg width="80" height="20"><polyline points="0,10 20,10 40,10 60,10 80,10" fill="none" stroke="#6b6b7b" stroke-width="1.5"/></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Cortex</a></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-d">Delivery</span> Delivery</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr><td>Say/Do</td><td class="mv">76%</td><td><svg width="80" height="20"><polyline points="0,8 20,8 40,8 60,8 80,8" fill="none" stroke="#b45309" stroke-width="1.5"/></svg></td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Jira</a></td></tr>
+    <tr><td>Epic standardisation</td><td class="mv">—</td><td style="font-size:11px;color:var(--muted);">Not standard</td><td><span class="pill pill-a">Watch</span></td><td><a class="src">Manual</a></td></tr>
+  </table>
+</div></div>
+
+<div class="footer">
+  <strong>Tribe Health Pulse</strong> — mock data for design review | Sources: CloudZero, Jira, Cortex, incident.io, Tableau<br>
+  This page shows illustrative data. <a href="live.html" style="color:var(--blue);">Switch to Live →</a>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.tribe-view').forEach(function(e){e.classList.remove('active');});
+  document.querySelectorAll('.tribe-btn').forEach(function(e){e.classList.remove('active');});
+  document.getElementById('v-'+id).classList.add('active');
+  var btns=document.querySelectorAll('.tribe-btn');
+  for(var i=0;i<btns.length;i++){if(btns[i].getAttribute('onclick').indexOf(id)!==-1)btns[i].classList.add('active');}
+}
+</script>
+</body>
+</html>

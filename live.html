@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tribe Health Pulse — Live</title>
+<style>
+:root{--bg:#f7f6f3;--surface:#fff;--text:#2d2d3a;--muted:#6b6b7b;--border:#e2e0dc;--green:#1a7a4c;--green-bg:#e6f4ed;--amber:#b45309;--amber-bg:#fef3e2;--red:#c2271a;--red-bg:#fde8e8;--blue:#2563eb;--blue-bg:#eff6ff;--purple:#7c3aed;--purple-bg:#f3f0ff;--font-d:'Georgia',serif;--font-b:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--font-m:'SF Mono','Fira Code','Consolas',monospace;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;max-width:900px;margin:0 auto;padding:0 24px 32px;}
+.page-switcher{position:sticky;top:0;z-index:100;background:#2d2d3a;padding:10px 0;margin:0 -24px 28px;display:flex;align-items:center;gap:10px;padding-left:24px;}
+.page-switcher span{font-size:11px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px;}
+.sw-btn{padding:5px 16px;border-radius:20px;font-size:12px;font-weight:600;text-decoration:none;background:rgba(255,255,255,.1);color:rgba(255,255,255,.55);transition:all .15s;display:flex;align-items:center;gap:6px;}
+.sw-btn.active{background:#fff;color:#2d2d3a;}
+.sw-btn:hover:not(.active){background:rgba(255,255,255,.2);color:#fff;}
+.sw-dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.6;}
+.sw-mock-dot{background:#b45309;}
+.sw-btn.active .sw-dot{background:#1a7a4c;opacity:1;}
+.sw-sub{font-size:10px;font-weight:400;opacity:.7;}
+.header{margin-bottom:24px;border-bottom:2px solid var(--text);padding-bottom:12px;}
+.header h1{font-family:var(--font-d);font-size:24px;font-weight:400;}
+.header .meta{font-size:12px;color:var(--muted);margin-top:4px;}
+.header .meta span{margin-right:14px;}
+.tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:600;}
+.tag-live{background:var(--green-bg);color:var(--green);}
+.tag-lens{background:var(--amber-bg);color:var(--amber);}
+.pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;}
+.pill-g{background:var(--green-bg);color:var(--green);}.pill-a{background:var(--amber-bg);color:var(--amber);}.pill-r{background:var(--red-bg);color:var(--red);}
+.pill-pending{background:#f0f0f0;color:#999;}
+
+/* Pipeline status */
+.pipeline{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin-bottom:24px;}
+.pipeline h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;margin-bottom:12px;}
+.pipeline-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;}
+.pipe-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:6px;border:1px solid var(--border);}
+.pipe-item.connected{background:var(--green-bg);border-color:#b2d8c4;}
+.pipe-item.partial{background:var(--amber-bg);border-color:#f0d099;}
+.pipe-item.pending{background:#f7f7f7;border-color:#e2e0dc;}
+.pipe-status{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.pipe-item.connected .pipe-status{background:var(--green);}
+.pipe-item.partial .pipe-status{background:var(--amber);}
+.pipe-item.pending .pipe-status{background:#ccc;}
+.pipe-name{font-size:12px;font-weight:600;}
+.pipe-note{font-size:10px;color:var(--muted);margin-top:1px;}
+.pipe-inner{flex:1;}
+
+/* Phase progress */
+.phase-bar{margin-bottom:24px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:16px 20px;}
+.phase-bar h2{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:600;margin-bottom:12px;}
+.phases{display:flex;gap:6px;align-items:stretch;}
+.phase{flex:1;padding:10px 12px;border-radius:6px;border:2px solid var(--border);position:relative;}
+.phase.done{border-color:#b2d8c4;background:var(--green-bg);}
+.phase.current{border-color:#2563eb;background:var(--blue-bg);}
+.phase.future{opacity:.5;}
+.phase-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;}
+.phase.done .phase-label{color:var(--green);}
+.phase.current .phase-label{color:var(--blue);}
+.phase-name{font-size:12px;font-weight:600;color:var(--text);}
+.phase-detail{font-size:11px;color:var(--muted);margin-top:3px;}
+.phase-arrow{display:flex;align-items:center;font-size:16px;color:var(--border);padding:0 2px;}
+
+/* Tribe selector */
+.tribe-sel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.tribe-btn{background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:14px 16px;cursor:pointer;transition:all .15s;}
+.tribe-btn:hover{border-color:var(--text);}
+.tribe-btn.active{border-color:var(--text);background:var(--text);color:#fff;}
+.tribe-btn.active .pill{background:rgba(255,255,255,.2);color:#fff;}
+.tribe-btn h3{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.tribe-btn .tribe-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+.tribe-btn.active .tribe-sub{color:rgba(255,255,255,.7);}
+
+/* Domain tables */
+.domain-section{margin-bottom:20px;}
+.domain-title{font-family:var(--font-d);font-size:16px;font-weight:400;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.dt{font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:2px 8px;border-radius:4px;font-weight:600;}
+.dt-p{background:var(--purple-bg);color:var(--purple);}.dt-o{background:var(--blue-bg);color:var(--blue);}.dt-d{background:var(--green-bg);color:var(--green);}
+table.dt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed;}
+table.dt th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:5px 8px;border-bottom:1px solid var(--border);}
+table.dt td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle;}
+table.dt tr:last-child td{border-bottom:none;}
+table.dt th:nth-child(1),table.dt td:nth-child(1){width:30%;}
+table.dt th:nth-child(2),table.dt td:nth-child(2){width:15%;}
+table.dt th:nth-child(3),table.dt td:nth-child(3){width:25%;}
+table.dt th:nth-child(4),table.dt td:nth-child(4){width:15%;}
+table.dt th:nth-child(5),table.dt td:nth-child(5){width:15%;text-align:right;}
+.mv{font-family:var(--font-m);font-weight:600;white-space:nowrap;}
+.mv-pending{font-family:var(--font-m);color:#bbb;font-style:italic;}
+.src{font-size:10px;color:var(--blue);text-decoration:none;border:1px solid var(--blue);padding:1px 6px;border-radius:3px;opacity:.7;}
+.src:hover{opacity:1;background:var(--blue-bg);}
+.src-pending{font-size:10px;color:#bbb;border:1px solid #ddd;padding:1px 6px;border-radius:3px;}
+
+.tribe-view{display:none;}.tribe-view.active{display:block;}
+hr.div{border:none;border-top:1px solid var(--border);margin:20px 0;}
+
+/* Pending row dimming */
+tr.row-pending td{opacity:.5;}
+
+/* Narration */
+.narr{margin-top:6px;padding:8px 10px;background:#fafaf8;border:1px solid #e2e0dc;border-radius:5px;}
+.narr label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--amber);font-weight:600;}
+.narr textarea{width:100%;border:none;background:transparent;font-family:var(--font-b);font-size:12px;color:var(--text);resize:vertical;min-height:28px;outline:none;margin-top:3px;}
+.narr textarea::placeholder{color:var(--muted);font-style:italic;}
+
+/* Actions placeholder */
+.actions-placeholder{background:var(--surface);border:2px dashed var(--border);border-radius:8px;padding:20px;margin-bottom:24px;text-align:center;color:var(--muted);font-size:13px;}
+.actions-placeholder strong{display:block;font-size:14px;color:var(--text);margin-bottom:6px;}
+
+.footer{text-align:center;padding:16px 0;color:var(--muted);font-size:11px;}
+</style>
+</head>
+<body>
+
+<div class="page-switcher">
+  <span>View:</span>
+  <a href="index.html" class="sw-btn"><span class="sw-dot sw-mock-dot"></span>Mock <span class="sw-sub">— illustrative data</span></a>
+  <a href="live.html" class="sw-btn active"><span class="sw-dot"></span>Live <span class="sw-sub">— automation status</span></a>
+</div>
+
+<div class="header">
+  <h1>Monthly Health Pulse — March 2026</h1>
+  <div class="meta">
+    <span>Period: <strong>Mar 2026</strong></span>
+    <span>Updated: <strong>19 Mar 2026</strong></span>
+    <span class="tag tag-live">LIVE</span>
+    <span class="tag tag-lens">AI Native</span>
+    <span class="tag tag-lens">Consent</span>
+  </div>
+</div>
+
+<!-- PIPELINE STATUS -->
+<div class="pipeline">
+  <h2>Data Pipeline Status</h2>
+  <div class="pipeline-grid">
+    <div class="pipe-item connected">
+      <div class="pipe-status"></div>
+      <div class="pipe-inner">
+        <div class="pipe-name">Jira</div>
+        <div class="pipe-note">Epics, risks ✓</div>
+      </div>
+    </div>
+    <div class="pipe-item partial">
+      <div class="pipe-status"></div>
+      <div class="pipe-inner">
+        <div class="pipe-name">CloudZero</div>
+        <div class="pipe-note">Spend ✓ · CPS pending Tableau</div>
+      </div>
+    </div>
+    <div class="pipe-item pending">
+      <div class="pipe-status"></div>
+      <div class="pipe-inner">
+        <div class="pipe-name">incident.io</div>
+        <div class="pipe-note">Spike needed</div>
+      </div>
+    </div>
+    <div class="pipe-item pending">
+      <div class="pipe-status"></div>
+      <div class="pipe-inner">
+        <div class="pipe-name">Cortex</div>
+        <div class="pipe-note">Spike needed</div>
+      </div>
+    </div>
+    <div class="pipe-item pending">
+      <div class="pipe-status"></div>
+      <div class="pipe-inner">
+        <div class="pipe-name">Tableau</div>
+        <div class="pipe-note">Sessions · option TBD</div>
+      </div>
+    </div>
+    <div class="pipe-item pending">
+      <div class="pipe-status"></div>
+      <div class="pipe-inner">
+        <div class="pipe-name">Headcount</div>
+        <div class="pipe-note">Tableau · manual for now</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PHASE PROGRESS -->
+<div class="phase-bar">
+  <h2>Build Progress</h2>
+  <div class="phases">
+    <div class="phase done">
+      <div class="phase-label">Done</div>
+      <div class="phase-name">Phase 0</div>
+      <div class="phase-detail">Design &amp; mockup</div>
+    </div>
+    <div class="phase-arrow">→</div>
+    <div class="phase current">
+      <div class="phase-label">In progress</div>
+      <div class="phase-name">Phase 1</div>
+      <div class="phase-detail">Jira + CloudZero adapters · CPS spike</div>
+    </div>
+    <div class="phase-arrow">→</div>
+    <div class="phase future">
+      <div class="phase-label">Next</div>
+      <div class="phase-name">Phase 2</div>
+      <div class="phase-detail">incident.io + Cortex</div>
+    </div>
+    <div class="phase-arrow">→</div>
+    <div class="phase future">
+      <div class="phase-label">Later</div>
+      <div class="phase-name">Phase 3</div>
+      <div class="phase-detail">Tableau (headcount + sessions)</div>
+    </div>
+  </div>
+</div>
+
+<!-- TRIBE SELECTOR -->
+<div class="tribe-sel">
+  <div class="tribe-btn active" onclick="show('dapt')"><h3>DAPT <span class="pill pill-pending">Partial</span></h3><div class="tribe-sub">Data &amp; AI Platform</div></div>
+  <div class="tribe-btn" onclick="show('codat')"><h3>CODAT <span class="pill pill-pending">Partial</span></h3><div class="tribe-sub">Core Data</div></div>
+  <div class="tribe-btn" onclick="show('ds')"><h3>DS <span class="pill pill-pending">Partial</span></h3><div class="tribe-sub">Data Science</div></div>
+</div>
+
+<!-- DAPT -->
+<div id="v-dapt" class="tribe-view active">
+
+<div class="actions-placeholder">
+  <strong>Actions &amp; concerns — pending automation</strong>
+  Actions are generated once incident.io and CloudZero (CPS) data is flowing. Jira risk/epic signals are ready.
+  <div style="margin-top:12px;text-align:left;background:#f0f5ff;border:1px solid #c7d7f5;border-radius:6px;padding:12px;">
+    <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px;">JIRA — READY NOW</div>
+    <!-- These would be auto-generated from Jira once the adapter runs -->
+    <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid #dce7f9;">⚠ Epics &gt;6 months: data available — awaiting first run</div>
+    <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid #dce7f9;">⚠ Stale high-impact risks: data available — awaiting first run</div>
+    <div style="font-size:12px;color:var(--muted);padding:6px 0;font-style:italic;">Incidents, CPS, Cortex: adapter not yet built</div>
+  </div>
+</div>
+
+<hr class="div">
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-p">People</span> People</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr class="row-pending"><td>Headcount vs budget</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Tableau pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Tableau</span></td></tr>
+    <tr class="row-pending"><td>Seniority (H+)</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Tableau pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Tableau</span></td></tr>
+    <tr class="row-pending"><td>Performance cases</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Director input needed</td><td><span class="pill pill-pending">Manual</span></td><td><span class="src-pending">Manual</span></td></tr>
+    <tr class="row-pending"><td>Squad anomalies</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Tableau pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Tableau</span></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-o">Ops</span> Operational Health</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr class="row-pending"><td>Incidents (90d)</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">incident.io pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">incident.io</span></td></tr>
+    <tr class="row-pending"><td>CPS</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Needs Tableau sessions</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">CloudZero</span></td></tr>
+    <tr class="row-pending"><td>Median TTD</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">incident.io pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">incident.io</span></td></tr>
+    <tr class="row-pending"><td>Cortex prod stds</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Cortex pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Cortex</span></td></tr>
+    <tr class="row-pending"><td>Travel budget</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Director input needed</td><td><span class="pill pill-pending">Manual</span></td><td><span class="src-pending">Finance</span></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-d">Delivery</span> Delivery</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <!-- Jira is connected — these will populate on first run -->
+    <tr><td>Epics &gt;6 months</td><td class="mv-pending">Ready</td><td style="font-size:11px;color:var(--blue);">Jira ✓ — awaiting run</td><td><span class="pill pill-pending">Soon</span></td><td><a class="src" href="#">Jira</a></td></tr>
+    <tr><td>Epics WIP</td><td class="mv-pending">Ready</td><td style="font-size:11px;color:var(--blue);">Jira ✓ — awaiting run</td><td><span class="pill pill-pending">Soon</span></td><td><a class="src" href="#">Jira</a></td></tr>
+    <tr><td>Unassigned epics</td><td class="mv-pending">Ready</td><td style="font-size:11px;color:var(--blue);">Jira ✓ — awaiting run</td><td><span class="pill pill-pending">Soon</span></td><td><a class="src" href="#">Jira</a></td></tr>
+    <tr class="row-pending"><td>Say/Do</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Not tracked</td><td><span class="pill pill-pending">Manual</span></td><td><span class="src-pending">Manual</span></td></tr>
+  </table>
+</div></div>
+
+<!-- CODAT -->
+<div id="v-codat" class="tribe-view">
+
+<div class="actions-placeholder">
+  <strong>Actions &amp; concerns — pending automation</strong>
+  Actions are generated once incident.io and Cortex data is flowing. Jira signals are ready.
+  <div style="margin-top:12px;text-align:left;background:#f0f5ff;border:1px solid #c7d7f5;border-radius:6px;padding:12px;">
+    <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px;">JIRA — READY NOW</div>
+    <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid #dce7f9;">⚠ Epics WIP trend: data available — awaiting first run</div>
+    <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid #dce7f9;">⚠ Stale high-impact risks: data available — awaiting first run</div>
+    <div style="font-size:12px;color:var(--muted);padding:6px 0;font-style:italic;">Incidents, Cortex prod stds, CPS: adapter not yet built</div>
+  </div>
+</div>
+
+<hr class="div">
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-p">People</span> People</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr class="row-pending"><td>Open positions</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Tableau pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Tableau</span></td></tr>
+    <tr class="row-pending"><td>Squad anomalies</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Tableau pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Tableau</span></td></tr>
+    <tr class="row-pending"><td>Succession plan</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Director input needed</td><td><span class="pill pill-pending">Manual</span></td><td><span class="src-pending">Manual</span></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-o">Ops</span> Operational Health</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr class="row-pending"><td>Incidents (90d)</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">incident.io pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">incident.io</span></td></tr>
+    <tr class="row-pending"><td>CPS</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Needs Tableau sessions</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">CloudZero</span></td></tr>
+    <tr class="row-pending"><td>Cortex prod stds</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Cortex pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Cortex</span></td></tr>
+    <tr class="row-pending"><td>Dataset health</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Cortex pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Cortex</span></td></tr>
+    <tr class="row-pending"><td>Median TTF</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">incident.io pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">incident.io</span></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-d">Delivery</span> Delivery</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr><td>Say/Do UDM</td><td class="mv-pending">Ready</td><td style="font-size:11px;color:var(--blue);">Jira ✓ — awaiting run</td><td><span class="pill pill-pending">Soon</span></td><td><a class="src" href="#">Jira</a></td></tr>
+    <tr><td>Say/Do UPC</td><td class="mv-pending">Ready</td><td style="font-size:11px;color:var(--blue);">Jira ✓ — awaiting run</td><td><span class="pill pill-pending">Soon</span></td><td><a class="src" href="#">Jira</a></td></tr>
+    <tr><td>Epics WIP</td><td class="mv-pending">Ready</td><td style="font-size:11px;color:var(--blue);">Jira ✓ — awaiting run</td><td><span class="pill pill-pending">Soon</span></td><td><a class="src" href="#">Jira</a></td></tr>
+    <tr><td>Epics &gt;6 months</td><td class="mv-pending">Ready</td><td style="font-size:11px;color:var(--blue);">Jira ✓ — awaiting run</td><td><span class="pill pill-pending">Soon</span></td><td><a class="src" href="#">Jira</a></td></tr>
+  </table>
+</div></div>
+
+<!-- DS -->
+<div id="v-ds" class="tribe-view">
+
+<div class="actions-placeholder">
+  <strong>Actions &amp; concerns — pending automation</strong>
+  Actions are generated once incident.io and Cortex data is flowing.
+  <div style="margin-top:12px;text-align:left;background:#f0f5ff;border:1px solid #c7d7f5;border-radius:6px;padding:12px;">
+    <div style="font-size:11px;font-weight:700;color:var(--blue);margin-bottom:6px;">JIRA — READY NOW</div>
+    <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid #dce7f9;">⚠ Stale high-impact risks: data available — awaiting first run</div>
+    <div style="font-size:12px;color:var(--muted);padding:6px 0;font-style:italic;">Incidents, Cortex prod stds: adapter not yet built</div>
+  </div>
+</div>
+
+<hr class="div">
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-p">People</span> People</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr class="row-pending"><td>Headcount</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Tableau pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Tableau</span></td></tr>
+    <tr class="row-pending"><td>DEI (female hires)</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Director input needed</td><td><span class="pill pill-pending">Manual</span></td><td><span class="src-pending">Manual</span></td></tr>
+    <tr class="row-pending"><td>Squad anomalies</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Tableau pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Tableau</span></td></tr>
+    <tr class="row-pending"><td>Senior hiring</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Director input needed</td><td><span class="pill pill-pending">Manual</span></td><td><span class="src-pending">Manual</span></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-o">Ops</span> Operational Health</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr class="row-pending"><td>Incidents (90d)</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">incident.io pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">incident.io</span></td></tr>
+    <tr class="row-pending"><td>Cortex prod stds</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Cortex pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Cortex</span></td></tr>
+    <tr class="row-pending"><td>ML system costs</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">CloudZero partial</td><td><span class="pill pill-pending">Partial</span></td><td><span class="src-pending">CloudZero</span></td></tr>
+    <tr class="row-pending"><td>Dataset health</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Cortex pending</td><td><span class="pill pill-pending">Pending</span></td><td><span class="src-pending">Cortex</span></td></tr>
+  </table>
+</div>
+
+<div class="domain-section">
+  <div class="domain-title"><span class="dt dt-d">Delivery</span> Delivery</div>
+  <table class="dt">
+    <tr><th>Metric</th><th>Current</th><th>Trend</th><th>Status</th><th></th></tr>
+    <tr class="row-pending"><td>Say/Do</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Not standardised</td><td><span class="pill pill-pending">Manual</span></td><td><span class="src-pending">Manual</span></td></tr>
+    <tr class="row-pending"><td>Epic standardisation</td><td class="mv-pending">—</td><td style="font-size:11px;color:#bbb;">Not standard</td><td><span class="pill pill-pending">Manual</span></td><td><span class="src-pending">Manual</span></td></tr>
+  </table>
+</div></div>
+
+<div class="footer">
+  <strong>Tribe Health Pulse</strong> — live automation status | <a href="index.html" style="color:var(--blue);">← View Mock</a>
+</div>
+
+<script>
+function show(id){
+  document.querySelectorAll('.tribe-view').forEach(function(e){e.classList.remove('active');});
+  document.querySelectorAll('.tribe-btn').forEach(function(e){e.classList.remove('active');});
+  document.getElementById('v-'+id).classList.add('active');
+  var btns=document.querySelectorAll('.tribe-btn');
+  for(var i=0;i<btns.length;i++){if(btns[i].getAttribute('onclick').indexOf(id)!==-1)btns[i].classList.add('active');}
+}
+</script>
+</body>
+</html>
